@@ -8,6 +8,28 @@ pub struct Articles {
 }
 
 impl Articles {
+    /// Return each article's source in article order, including repeated sources.
+    ///
+    /// ```
+    /// use newsapi::payload::article::Articles;
+    ///
+    /// # fn main() -> Result<(), serde_json::Error> {
+    /// let response: Articles = serde_json::from_str(r#"{
+    ///     "status": "ok",
+    ///     "totalResults": 1,
+    ///     "articles": [{
+    ///         "source": {"name": "Daily Example", "id": null},
+    ///         "url": "https://example.com/story",
+    ///         "publishedAt": "2024-07-15T12:00:00Z"
+    ///     }]
+    /// }"#)?;
+    ///
+    /// let sources = response.sources();
+    /// assert_eq!(sources[0].name, "Daily Example");
+    /// assert!(sources[0].id.is_none());
+    /// # Ok(())
+    /// # }
+    /// ```
     pub fn sources(&self) -> Vec<&ArticleSource> {
         self.articles.iter().map(|a| &a.source).collect()
     }
