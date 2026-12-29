@@ -61,7 +61,21 @@ impl NewsAPIClient {
         self
     }
 
-    /// Send the constructed URL to the newsapi server
+    /// Send the request asynchronously.
+    ///
+    /// Choosing an endpoint is required even after adding filters. If no URL
+    /// has been built, the client returns an error before contacting the server.
+    ///
+    /// ```
+    /// use newsapi::{api::NewsAPIClient, error::NewsApiError, payload::article::Articles};
+    ///
+    /// # #[tokio::main]
+    /// # async fn main() {
+    /// let mut client = NewsAPIClient::new(String::new());
+    /// let result = client.query("solar energy").send_async::<Articles>().await;
+    /// assert!(matches!(result, Err(NewsApiError::UndefinedUrlError)));
+    /// # }
+    /// ```
     pub async fn send_async<T>(&self) -> Result<T, NewsApiError>
     where
         T: DeserializeOwned,
@@ -252,9 +266,23 @@ impl NewsAPIClient {
         self
     }
 
-    /// Use the /sources endpoint to locate these programmatically or look at the sources index.
-    /// Note: you can't mix this param with the country or category params.
-    /// This will be checked before calling the API but you can still get rekt!
+    /// Restrict articles to a comma-separated list of source IDs.
+    ///
+    /// Use [`sources`](Self::sources) to look up IDs. Combining source IDs with
+    /// a country or category returns an error before the request is sent.
+    ///
+    /// ```
+    /// use newsapi::{api::NewsAPIClient, constants::Country, error::NewsApiError};
+    /// use newsapi::payload::article::Articles;
+    ///
+    /// let result = NewsAPIClient::new(String::new())
+    ///     .with_sources("bbc-news".to_owned())
+    ///     .country(Country::Canada)
+    ///     .top_headlines()
+    ///     .send_sync::<Articles>();
+    ///
+    /// assert!(matches!(result, Err(NewsApiError::InvalidParameterCombinationError)));
+    /// ```
     pub fn with_sources(&mut self, sources: String) -> &mut NewsAPIClient {
         self.parameters.insert("sources".to_owned(), sources);
         self
